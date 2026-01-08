@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manifiesto ZV: Independencia y Excelencia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700;900&family=JetBrains+Mono:wght@300&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #050505;
+            --accent-blue: #00d2ff;
+            --accent-purple: #9d50bb;
+            --accent-gold: #f2994a;
+            --accent-green: #27ae60;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: white;
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Gradientes de fondo dinámicos para la "Oscuridad" */
+        .bg-glow {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 10% 20%, rgba(0, 210, 255, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(157, 80, 187, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(5, 5, 5, 1) 0%, transparent 100%);
+            z-index: -1;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 24px;
+            padding: 3rem;
+            max-width: 900px;
+            width: 90%;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 1.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .title-gradient {
+            background: linear-gradient(to right, #fff, #888);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 900;
+            letter-spacing: -0.05em;
+        }
+
+        .pillar-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-top: 2.5rem;
+        }
+
+        @media (max-width: 640px) {
+            .pillar-grid { grid-template-columns: 1fr; }
+            .glass-card { padding: 1.5rem; }
+        }
+
+        .pillar-item {
+            padding: 1.5rem;
+            border-left: 2px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .pillar-item:hover {
+            background: rgba(255, 255, 255, 0.02);
+            border-left: 2px solid white;
+            transform: translateX(5px);
+        }
+
+        .med { border-color: #ff4b2b; }
+        .phy { border-color: #00d2ff; }
+        .fl { border-color: #f2994a; }
+        .dev { border-color: #27ae60; }
+
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            opacity: 0.5;
+        }
+
+        .footer-quote {
+            margin-top: 3rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 2rem;
+            font-style: italic;
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.6;
+        }
+
+        /* Estilo para el botón de pantalla completa sutil */
+        #fs-btn {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 10px;
+            transition: 0.3s;
+        }
+        #fs-btn:hover { color: white; border-color: white; }
+    </style>
+</head>
+<body>
+    <div class="bg-glow"></div>
+    
+    <div class="glass-card">
+        <header>
+            <p class="mono mb-2">Protocolo de Ejecución Silenciosa</p>
+            <h1 class="text-5xl md:text-6xl title-gradient mb-1">MANIFIESTO ZV</h1>
+            <h2 class="text-xl md:text-2xl font-light text-gray-400">Independencia y Excelencia</h2>
+        </header>
+
+        <div class="pillar-grid">
+            <!-- MEDICINA -->
+            <div class="pillar-item med">
+                <h3 class="text-xs font-bold text-red-500 uppercase tracking-widest mb-1">MED</h3>
+                <p class="font-bold text-lg mb-1">Cirugía e Investigación</p>
+                <p class="text-sm text-gray-400 font-light leading-relaxed">Impacto humano. Dominio técnico y curiosidad científica para salvar vidas y expandir la frontera médica.</p>
+            </div>
+
+            <!-- FISICA -->
+            <div class="pillar-item phy">
+                <h3 class="text-xs font-bold text-blue-400 uppercase tracking-widest mb-1">PHY</h3>
+                <p class="font-bold text-lg mb-1">Física Teórica</p>
+                <p class="text-sm text-gray-400 font-light leading-relaxed">Rigor intelectual. Entender las leyes del universo desde los primeros principios, por pura voluntad de saber.</p>
+            </div>
+
+            <!-- IDIOMAS -->
+            <div class="pillar-item fl">
+                <h3 class="text-xs font-bold text-orange-400 uppercase tracking-widest mb-1">FL</h3>
+                <p class="font-bold text-lg mb-1">Políglota Certificado</p>
+                <p class="text-sm text-gray-400 font-light leading-relaxed">Alcance global. Eliminar las barreras del lenguaje para que mi conocimiento y mi academia no tengan límites.</p>
+            </div>
+
+            <!-- DEV -->
+            <div class="pillar-item dev">
+                <h3 class="text-xs font-bold text-green-500 uppercase tracking-widest mb-1">DEV</h3>
+                <p class="font-bold text-lg mb-1">Sistemas de Alto Impacto</p>
+                <p class="text-sm text-gray-400 font-light leading-relaxed">Legado tecnológico. Crear herramientas que escalen soluciones únicas para la humanidad.</p>
+            </div>
+        </div>
+
+        <footer class="footer-quote text-center">
+            <p class="text-lg md:text-xl font-light">
+                "Soy un sistema de áreas independientes que eligen colaborar. Mi valor no es negociable, mi tiempo es sagrado y mi ejecución ocurre en la oscuridad."
+            </p>
+            <p class="mono mt-4 opacity-30">Zaher &bull; 2026</p>
+        </footer>
+    </div>
+
+    <button id="fs-btn" onclick="toggleFullScreen()">FULLSCREEN</button>
+
+    <script>
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            }
+        }
+    </script>
+</body>
+</html>
