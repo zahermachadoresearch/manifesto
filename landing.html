@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zaher Machado | Tech Director & Researcher</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap');
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #F5F5F3; /* Color hueso limpio estilo Figma */
+            color: #111827;
+        }
+
+        /* Estilo de Tarjetas tipo Figma (Bordes limpios, redondeados, sin sombras pesadas) */
+        .figma-card {
+            background: white;
+            border: 2px solid #111827;
+            border-radius: 24px;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .figma-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+
+        /* Botones estilo Figma */
+        .btn-primary {
+            background-color: #111827;
+            color: white;
+            border: 2px solid #111827;
+            border-radius: 9999px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 700;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-primary:hover {
+            background-color: transparent;
+            color: #111827;
+        }
+
+        .btn-secondary {
+            background-color: white;
+            color: #111827;
+            border: 2px solid #111827;
+            border-radius: 9999px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 700;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-secondary:hover {
+            background-color: #f3f4f6;
+        }
+
+        .pill {
+            border: 2px solid #111827;
+            border-radius: 9999px;
+            padding: 0.25rem 0.75rem;
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Colores de acento para la Bento Box */
+        .bg-figma-blue { background-color: #E0F2FE; }
+        .bg-figma-green { background-color: #DCFCE7; }
+        .bg-figma-yellow { background-color: #FEF08A; }
+        .bg-figma-purple { background-color: #F3E8FF; }
+        .bg-figma-red { background-color: #FEE2E2; }
+    </style>
+</head>
+<body class="antialiased selection:bg-yellow-300">
+
+    <nav class="p-6 max-w-7xl mx-auto flex justify-between items-center">
+        <div class="font-extrabold text-2xl tracking-tight">ザ</div>
+        <div class="hidden md:flex gap-4">
+            <a href="https://www.linkedin.com/in/zaher-daniel-machado-flores-5170a1369" target="_blank" class="text-gray-600 hover:text-black transition"><i class="fab fa-linkedin text-2xl"></i></a>
+            <a href="https://orcid.org/0009-0003-8354-0706" target="_blank" class="text-gray-600 hover:text-black transition"><i class="fab fa-orcid text-2xl"></i></a>
+            <a href="https://www.instagram.com/zahermachado_research" target="_blank" class="text-gray-600 hover:text-black transition"><i class="fab fa-instagram text-2xl"></i></a>
+        </div>
+        <a href="#contacto" class="btn-primary text-sm py-2 px-6">Contratar Servicios</a>
+    </nav>
+
+    <header class="max-w-7xl mx-auto px-6 py-12 md:py-20 flex flex-col items-center text-center">
+        <h1 class="text-5xl md:text-7xl font-extrabold tracking-tighter leading-tight mb-6 max-w-4xl">
+            Hola, estimad@.
+        </h1>
+        <p class="text-lg md:text-xl text-gray-600 max-w-2xl mb-10 font-medium">
+            Soy <strong>Zaher Machado</strong>. Estudiante de 3er año de Medicina, investigador y emprendedor digital. <strong>Mi misión:</strong> Generar un impacto significativo y positivo en mis clientes.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4">
+            <a href="#proyectos" class="btn-primary">Explorar Ecosistema Digital</a>
+            <a href="https://www.instagram.com/zahermachado_research" target="_blank" class="btn-secondary">
+                <i class="fab fa-instagram mr-2"></i> Ver proceso como Investigador
+            </a>
+        </div>
+    </header>
+
+    <section class="max-w-7xl mx-auto px-6 py-8 border-y-2 border-gray-900 mb-16 flex flex-wrap justify-center gap-8 md:gap-16 items-center bg-white">
+        <a href="https://www.linkedin.com/in/zaher-daniel-machado-flores-5170a1369" target="_blank" class="font-bold flex items-center gap-2 hover:text-blue-600"><i class="fab fa-linkedin text-blue-600"></i> LinkedIn Pro</a>
+        <a href="https://orcid.org/0009-0003-8354-0706" target="_blank" class="font-bold flex items-center gap-2 hover:text-green-500"><i class="fab fa-orcid text-green-500"></i> ORCID ID</a>
+        <a href="https://www.osmosis.org/invite/kV6vdmU" target="_blank" class="font-bold flex items-center gap-2 hover:text-blue-400"><i class="fas fa-brain text-blue-400"></i> Osmosis Med</a>
+        <span class="font-bold flex items-center gap-2 text-gray-800"><i class="fas fa-language text-purple-500"></i> EN / DE / JP</span>
+    </section>
+
+    <section id="proyectos" class="max-w-7xl mx-auto px-6 mb-24">
+        <div class="flex justify-between items-end mb-8">
+            <h2 class="text-3xl font-extrabold tracking-tight">Portafolio & SaaS Activos</h2>
+            <p class="text-gray-500 font-medium hidden md:block">Soluciones escalables en producción.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+            <div class="figma-card bg-figma-red p-8 lg:col-span-2 flex flex-col justify-between">
+                <div>
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="pill bg-white">B/MED/AUXDOC1</span>
+                        <a href="https://docs.google.com/document/d/1qnIir7KCM_-iiYWYLTZR-YOJJXsSr3kzwpnjp06stnM/edit?usp=sharing" target="_blank" class="btn-secondary text-xs py-1 px-3">Ver Tech Docs <i class="fas fa-arrow-right ml-1"></i></a>
+                    </div>
+                    <h3 class="text-3xl font-extrabold mb-2">Cátedra Salud Pública (UCV)</h3>
+                    <p class="text-gray-800 font-medium max-w-md mb-6">
+                        Dirección Tecnológica de la cátedra. Creación, gestión y mantenimiento de 4 servicios digitales para optimizar procesos universitarios. Docente activo de los módulos de <strong>Estadística Descriptiva e Inferencial</strong>.
+                    </p>
+                </div>
+                <div class="flex gap-2 flex-wrap">
+                    <span class="bg-white px-3 py-1 rounded-full text-xs font-bold border-2 border-gray-900">Tech Direction</span>
+                    <span class="bg-white px-3 py-1 rounded-full text-xs font-bold border-2 border-gray-900">Data Science</span>
+                    <span class="bg-white px-3 py-1 rounded-full text-xs font-bold border-2 border-gray-900">Cloud Architecture</span>
+                </div>
+            </div>
+
+            <div class="figma-card bg-figma-blue p-8 flex flex-col justify-between">
+                <div>
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="pill bg-white">B/FL</span>
+                    </div>
+                    <h3 class="text-2xl font-extrabold mb-2">ZV Academy</h3>
+                    <p class="text-gray-800 text-sm font-medium mb-6">
+                        Hub para personas interesadas en aprender idiomas (intercambios y propósitos específicos). Desarrollo de plataformas personalizadas por cliente.
+                    </p>
+                </div>
+                <div class="space-y-3">
+                    <a href="https://zvacademy-vzla.github.io/website" target="_blank" class="btn-primary w-full justify-between">Main Site <i class="fas fa-external-link-alt"></i></a>
+                    <a href="https://zvacademy-vzla.github.io/ewzv-001iu/" target="_blank" class="btn-secondary w-full justify-between text-sm">Demo: Portal Cliente Privado <i class="fas fa-lock"></i></a>
+                </div>
+            </div>
+
+            <div class="figma-card bg-figma-green p-8 lg:col-span-2 flex flex-col justify-between">
+                <div>
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="pill bg-white">B/MEDXPHY</span>
+                        <a href="https://gesprachepodcastve.github.io/physioprepas-catalogo" target="_blank" class="btn-secondary text-xs py-1 px-3">Website <i class="fas fa-arrow-right ml-1"></i></a>
+                    </div>
+                    <h3 class="text-3xl font-extrabold mb-2">Gespräche / Physioprepas</h3>
+                    <p class="text-gray-800 font-medium max-w-lg mb-6">
+                        Innovación biomédica y ciencias fisiológicas. Simuladores interactivos desarrollados desde cero para estudiantes universitarios. Convertimos teoría médica compleja en software educativo monetizable.
+                    </p>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-4">
+                    <a href="https://gesprachepodcastve.github.io/t1/optica" target="_blank" class="bg-white border-2 border-gray-900 rounded-xl p-3 text-center hover:bg-gray-50 transition">
+                        <i class="fas fa-eye text-2xl text-blue-500 mb-2"></i><br><span class="text-xs font-bold">Óptica</span>
+                    </a>
+                    <a href="https://gesprachepodcastve.github.io/t1/visual" target="_blank" class="bg-white border-2 border-gray-900 rounded-xl p-3 text-center hover:bg-gray-50 transition">
+                        <i class="fas fa-brain text-2xl text-purple-500 mb-2"></i><br><span class="text-xs font-bold">Vía Visual</span>
+                    </a>
+                    <a href="https://gesprachepodcastve.github.io/t1/auditivo1" target="_blank" class="bg-white border-2 border-gray-900 rounded-xl p-3 text-center hover:bg-gray-50 transition">
+                        <i class="fas fa-ear-listen text-2xl text-red-500 mb-2"></i><br><span class="text-xs font-bold">Audición I</span>
+                    </a>
+                    <a href="https://gesprachepodcastve.github.io/t1/auditivo2" target="_blank" class="bg-white border-2 border-gray-900 rounded-xl p-3 text-center hover:bg-gray-50 transition">
+                        <i class="fas fa-wave-square text-2xl text-green-500 mb-2"></i><br><span class="text-xs font-bold">Audición II</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="figma-card bg-figma-yellow p-8 flex flex-col justify-between">
+                <div>
+                    <span class="pill bg-white mb-4 inline-block">B/DEV</span>
+                    <h3 class="text-2xl font-extrabold mb-2">Geijutsu Vzla</h3>
+                    <p class="text-gray-800 text-sm font-medium mb-6">
+                        Agencia de gestión de redes sociales y creación de activos digitales para negocios emergentes.
+                    </p>
+                </div>
+                <a href="https://www.instagram.com/geijutsu_vzla" target="_blank" class="btn-primary w-full justify-between">Visitar Instagram <i class="fab fa-instagram"></i></a>
+            </div>
+
+        </div>
+    </section>
+
+    <section id="contacto" class="max-w-4xl mx-auto px-6 mb-24 text-center">
+        <div class="bg-gray-900 text-white rounded-[2rem] p-10 md:p-16 relative overflow-hidden">
+            <div class="absolute -top-24 -right-24 w-64 h-64 bg-blue-500 rounded-full blur-3xl opacity-50"></div>
+            <div class="absolute -bottom-24 -left-24 w-64 h-64 bg-purple-500 rounded-full blur-3xl opacity-50"></div>
+            
+            <h2 class="text-4xl md:text-5xl font-extrabold mb-6 relative z-10">¿Hacemos un poco de magia este año?</h2>
+            <p class="text-lg text-gray-300 mb-10 relative z-10 max-w-2xl mx-auto font-medium">
+                Comunícame tu idea, y convirtámosla en algo único, trascendental, y de alto impacto. 
+            </p>
+            <div class="relative z-10 flex flex-col sm:flex-row justify-center gap-4">
+                <a href="https://wa.me/+584127762812" target="_blank" class="bg-white text-gray-900 border-2 border-white rounded-full py-4 px-8 font-extrabold hover:bg-transparent hover:text-white transition text-lg">
+                    Contactar para Contratación
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <footer class="border-t-2 border-gray-900 bg-white pt-12 pb-8">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="font-extrabold text-xl tracking-tight">ザ <span class="text-sm text-gray-500 font-medium ml-2">Estudiante-Emprendedor</span></div>
+            <div class="text-sm font-bold text-gray-500">
+                Construido en Venezuela.
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>
