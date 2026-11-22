@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NP MedSpanish Simulator — Clinical Case Trainer</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-light: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-dark: #0284c7;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .brand h1 { font-size: 1.25rem; color: var(--primary); }
+    .brand p { font-size: 0.85rem; color: var(--muted); }
+
+    .stats-bar {
+      display: flex;
+      gap: 1.25rem;
+      align-items: center;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .stat-pill {
+      background: var(--bg);
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    /* Layout */
+    main {
+      flex: 1;
+      max-width: 1100px;
+      width: 100%;
+      margin: 1.5rem auto;
+      padding: 0 1rem;
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 820px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    /* Sidebar / Chart */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+
+    .card h2 {
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+      margin-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+    }
+
+    .case-selector {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .case-btn {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.7rem 0.9rem;
+      border-radius: 8px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .case-btn:hover { border-color: var(--primary); }
+    .case-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: var(--panel-light);
+    }
+
+    .chart-row {
+      margin-bottom: 0.6rem;
+      font-size: 0.9rem;
+    }
+    .chart-label { color: var(--muted); font-size: 0.8rem; display: block; }
+
+    /* Simulation Area */
+    .sim-container {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--panel);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .dialogue-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .clinical-goal {
+      background: rgba(56, 189, 248, 0.1);
+      border-left: 4px solid var(--primary);
+      padding: 0.75rem 1rem;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.95rem;
+    }
+
+    .patient-bubble {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.15rem;
+    }
+
+    .patient-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+
+    .speaker-tag {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--warning);
+    }
+
+    .audio-btn {
+      background: var(--panel-light);
+      color: var(--text);
+      border: none;
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .audio-btn:hover { background: var(--primary-dark); }
+
+    .spanish-text {
+      font-size: 1.2rem;
+      font-weight: 600;
+      line-height: 1.4;
+      margin-bottom: 0.4rem;
+    }
+
+    .translation-toggle {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .english-hint {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 0.4rem;
+      display: none;
+    }
+
+    /* Vocab Chips */
+    .vocab-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .vocab-chip {
+      background: var(--bg);
+      border: 1px dashed var(--muted);
+      padding: 0.35rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      cursor: help;
+      position: relative;
+    }
+    .vocab-chip strong { color: var(--primary); }
+
+    /* Options */
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .option-btn {
+      background: var(--bg);
+      border: 2px solid var(--border);
+      color: var(--text);
+      padding: 1rem;
+      border-radius: 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .option-btn.correct {
+      border-color: var(--success);
+      background: rgba(34, 197, 94, 0.15);
+    }
+
+    .option-btn.incorrect {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.15);
+    }
+
+    .opt-es { font-size: 1.05rem; font-weight: 600; display: block; }
+    .opt-phonetic { font-size: 0.82rem; color: var(--muted); font-style: italic; }
+
+    /* Feedback Banner */
+    .feedback-box {
+      padding: 1rem;
+      border-radius: 10px;
+      display: none;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .feedback-box.success {
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid var(--success);
+    }
+
+    .feedback-box.error {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid var(--danger);
+    }
+
+    .next-btn {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #0f172a;
+      font-weight: 700;
+      border: none;
+      padding: 0.65rem 1.4rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .next-btn:hover { background: #7dd3fc; }
+
+    /* Summary Screen */
+    .summary-screen {
+      display: none;
+      text-align: center;
+      padding: 2rem 1rem;
+    }
+    .summary-screen h3 { font-size: 1.5rem; color: var(--success); margin-bottom: 0.5rem; }
+    .soap-note {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      text-align: left;
+      margin: 1.25rem 0;
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1>🩺 NP MedSpanish Clinical Simulator</h1>
+      <p>Learn medical Spanish from scratch through interactive patient encounters</p>
+    </div>
+    <div class="stats-bar">
+      <div class="stat-pill">⭐ XP: <span id="xp-display">0</span></div>
+      <div class="stat-pill">🔥 Streak: <span id="streak-display">0</span></div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Sidebar: Case Selection & EHR Chart -->
+    <aside class="sidebar">
+      <div class="card">
+        <h2>Clinical Cases</h2>
+        <div class="case-selector" id="case-list"></div>
+      </div>
+
+      <div class="card">
+        <h2>Patient EHR Chart</h2>
+        <div class="chart-row"><span class="chart-label">Patient</span><strong id="chart-name">—</strong></div>
+        <div class="chart-row"><span class="chart-label">Age / Sex</span><span id="chart-demographics">—</span></div>
+        <div class="chart-row"><span class="chart-label">Chief Complaint</span><span id="chart-cc">—</span></div>
+        <div class="chart-row"><span class="chart-label">Vitals</span><span id="chart-vitals">—</span></div>
+        <div class="chart-row"><span class="chart-label">Clinical Focus</span><span id="chart-focus">—</span></div>
+      </div>
+    </aside>
+
+    <!-- Main Clinical Encounter -->
+    <section class="sim-container">
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+
+      <div class="dialogue-box" id="encounter-view">
+        <div class="clinical-goal" id="step-goal">Goal: Greet the patient.</div>
+
+        <!-- Key Vocabulary from Scratch -->
+        <div>
+          <span class="chart-label" style="margin-bottom: 0.4rem;">📖 Key Vocabulary (Zero-Knowledge Scaffold):</span>
+          <div class="vocab-strip" id="vocab-strip"></div>
+        </div>
+
+        <!-- Patient Dialogue -->
+        <div class="patient-bubble">
+          <div class="patient-header">
+            <span class="speaker-tag" id="patient-label">Patient</span>
+            <button class="audio-btn" onclick="speakText(currentStepData.patientEs)">🔊 Listen (ES)</button>
+          </div>
+          <div class="spanish-text" id="patient-es">...</div>
+          <button class="translation-toggle" onclick="toggleHint()">Show/Hide English Translation</button>
+          <div class="english-hint" id="patient-en">...</div>
+        </div>
+
+        <!-- NP Response Options -->
+        <div>
+          <span class="chart-label" style="margin-bottom: 0.5rem;">👩‍⚕️ Select your clinical response as the Nurse Practitioner:</span>
+          <div class="options-grid" id="options-grid"></div>
+        </div>
+
+        <!-- Feedback -->
+        <div class="feedback-box" id="feedback-box">
+          <strong id="feedback-title"></strong>
+          <p id="feedback-text"></p>
+          <button class="next-btn" onclick="nextStep()">Continue Encounter →</button>
+        </div>
+      </div>
+
+      <!-- Case Completion / SOAP Summary -->
+      <div class="dialogue-box summary-screen" id="summary-view">
+        <h3>✅ Encounter Complete!</h3>
+        <p id="summary-score"></p>
+        <div class="soap-note" id="soap-note"></div>
+        <button class="next-btn" style="align-self: center;" onclick="restartCase()">Practice Case Again</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const clinicalCases = [
+      {
+        id: 0,
+        title: "Case 1: Acute Chest Pain (Triage)",
+        level: "Beginner",
+        patient: {
+          name: "Carlos Mendoza",
+          demographics: "54 y/o Male",
+          cc: "Chest pressure x 2 hours",
+          vitals: "BP 158/94 | HR 102 | SpO2 96%",
+          focus: "Greetings, Pain Scale, Red Flags"
+        },
+        soapSummary: `
+          <strong>Encounter Clinical Takeaways (Spanish → English):</strong><br>
+          • <em>Buenos días, soy su enfermero/a practicante</em> = Good morning, I am your Nurse Practitioner.<br>
+          • <em>¿Dónde le duele?</em> = Where does it hurt?<br>
+          • <em>Del uno al diez, ¿qué tan fuerte es el dolor?</em> = From 1 to 10, how strong is the pain?<br>
+          • <em>¿Tiene falta de aire o mareos?</em> = Do you have shortness of breath or dizziness?
+        `,
+        steps: [
+          {
+            goal: "Step 1: Introduce yourself as the Nurse Practitioner and ask what brings the patient in today.",
+            vocab: [
+              { es: "Buenos días", en: "Good morning" },
+              { es: "Soy", en: "I am" },
+              { es: "¿Qué le trae hoy?", en: "What brings you in today?" }
+            ],
+            patientEs: "Buenos días. Me siento muy mal.",
+            patientEn: "Good morning. I feel very sick.",
+            options: [
+              {
+                es: "Buenos días. Soy su enfermero practicante. ¿Qué le trae hoy?",
+                phonetic: "BWEH-nohs DEE-ahs. Soy soo ehn-fehr-MEH-roh prahk-tee-KAHN-teh. Keh leh TRAH-eh oy?",
+                correct: true,
+                feedback: "Spot on! 'Soy su enfermero/a practicante' clearly establishes your NP role, and '¿Qué le trae hoy?' is the standard open-ended triage question."
+              },
+              {
+                es: "Buenas noches. ¿Cuántos años tiene usted?",
+                phonetic: "BWEH-nahs NOH-chehs. KWAHN-tohs AH-nyohs TYEH-neh oos-TEHD?",
+                correct: false,
+                feedback: "'Buenas noches' means Good evening, and asking age first skips addressing why the patient feels unwell."
+              },
+              {
+                es: "Adiós. Tome esta pastilla ahora.",
+                phonetic: "Ah-DYOHS. TOH-meh EHS-tah pahs-TEE-yah ah-OH-rah.",
+                correct: false,
+                feedback: "This means 'Goodbye. Take this pill now.' Always assess before intervening!"
+              }
+            ]
+          },
+          {
+            goal: "Step 2: The patient reports chest pain. Assess pain severity using a 1–10 scale.",
+            vocab: [
+              { es: "El dolor", en: "The pain" },
+              { es: "El pecho", en: "The chest" },
+              { es: "Del uno al diez", en: "From one to ten" }
+            ],
+            patientEs: "Tengo un dolor fuerte aquí en el pecho.",
+            patientEn: "I have a strong pain here in my chest.",
+            options: [
+              {
+                es: "¿Tiene alergia a algún medicamento?",
+                phonetic: "TYEH-neh ah-LEHR-hyah ah ahl-GOON meh-dee-kah-MEHN-toh?",
+                correct: false,
+                feedback: "Allergy history is important, but in acute chest pain, quantify severity and red-flag symptoms immediately."
+              },
+              {
+                es: "Del uno al diez, ¿qué tan fuerte es el dolor?",
+                phonetic: "Dehl OO-noh ahl DYEHS, keh tahn FWEHR-teh ehs ehl doh-LOHR?",
+                correct: true,
+                feedback: "Excellent. 'Del uno al diez' (1 to 10) is universally understood across Spanish-speaking regions for pain rating."
+              },
+              {
+                es: "¿Dónde vive usted?",
+                phonetic: "DOHN-deh BEE-beh oos-TEHD?",
+                correct: false,
+                feedback: "'¿Dónde vive usted?' asks where the patient lives."
+              }
+            ]
+          },
+          {
+            goal: "Step 3: Screen for cardiopulmonary red flags (shortness of breath & sweating).",
+            vocab: [
+              { es: "Falta de aire", en: "Shortness of breath" },
+              { es: "Sudoración", en: "Sweating" },
+              { es: "¿Tiene...?", en: "Do you have...?" }
+            ],
+            patientEs: "Es un ocho de diez. Siento mucha presión.",
+            patientEn: "It's an eight out of ten. I feel a lot of pressure.",
+            options: [
+              {
+                es: "¿Tiene falta de aire o sudoración?",
+                phonetic: "TYEH-neh FAHL-tah deh AY-reh oh soo-doh-rah-SYOHN?",
+                correct: true,
+                feedback: "Great clinical instinct. 'Falta de aire' (shortness of breath) and 'sudoración' (diaphoresis) help evaluate possible ACS."
+              },
+              {
+                es: "¿Le gusta la comida picante?",
+                phonetic: "Leh GOOS-tah lah koh-MEE-dah pee-KAHN-teh?",
+                correct: false,
+                feedback: "Asking if they like spicy food isn't appropriate for an 8/10 chest pressure triage!"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 1,
+        title: "Case 2: Type 2 Diabetes Follow-Up",
+        level: "Beginner+",
+        patient: {
+          name: "Elena Morales",
+          demographics: "61 y/o Female",
+          cc: "Routine DM2 check & medication refill",
+          vitals: "BP 132/80 | HR 76 | Fingerstick: 184 mg/dL",
+          focus: "Medications, Diet, Symptoms of Hyperglycemia"
+        },
+        soapSummary: `
+          <strong>Encounter Clinical Takeaways (Spanish → English):</strong><br>
+          • <em>¿Cómo está su azúcar en la sangre?</em> = How is your blood sugar?<br>
+          • <em>¿Toma sus medicamentos todos los días?</em> = Do you take your medications every day?<br>
+          • <em>Mucha sed</em> = Excessive thirst (polydipsia) | <em>Orinar mucho</em> = Frequent urination (polyuria).
+        `,
+        steps: [
+          {
+            goal: "Step 1: Ask the patient how her blood sugar has been lately.",
+            vocab: [
+              { es: "Azúcar en la sangre", en: "Blood sugar" },
+              { es: "¿Cómo está...?", en: "How is...?" },
+              { es: "Últimamente", en: "Lately" }
+            ],
+            patientEs: "Hola. Vengo para mi control de la diabetes.",
+            patientEn: "Hello. I am here for my diabetes checkup.",
+            options: [
+              {
+                es: "Hola, Sra. Morales. ¿Cómo está su azúcar en la sangre últimamente?",
+                phonetic: "OH-lah, Seh-NYOH-rah Moh-RAH-lehs. KOH-moh ehs-TAH soo ah-SOO-kahr ehn lah SAHN-greh ool-tee-mah-MEHN-teh?",
+                correct: true,
+                feedback: "Clear and natural! Patients commonly refer to blood glucose as 'el azúcar' or 'el azúcar en la sangre'."
+              },
+              {
+                es: "¿Tiene dolor de oído hoy?",
+                phonetic: "TYEH-neh doh-LOHR deh oh-EE-doh oy?",
+                correct: false,
+                feedback: "'Dolor de oído' means ear pain—unrelated to her diabetes follow-up."
+              }
+            ]
+          },
+          {
+            goal: "Step 2: Check medication adherence for Metformin.",
+            vocab: [
+              { es: "Medicamentos / Pastillas", en: "Medications / Pills" },
+              { es: "Todos los días", en: "Every day" },
+              { es: "¿Toma...?", en: "Do you take...?" }
+            ],
+            patientEs: "A veces está un poco alta en las mañanas.",
+            patientEn: "Sometimes it is a little high in the mornings.",
+            options: [
+              {
+                es: "No tome más agua por la noche.",
+                phonetic: "Noh TOH-meh mahs AH-gwah pohr lah NOH-cheh.",
+                correct: false,
+                feedback: "Restricting water in a patient with elevated blood glucose can worsen dehydration."
+              },
+              {
+                es: "¿Toma sus pastillas para la diabetes todos los días?",
+                phonetic: "TOH-mah soos pahs-TEE-yahs PAH-rah lah dyah-BEH-tehs TOH-dohs lohs DEE-ahs?",
+                correct: true,
+                feedback: "Well done. Assessing daily adherence ('todos los días') comes before adjusting dosages."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 2,
+        title: "Case 3: Pediatric Ear Pain (Otitis Media)",
+        level: "Beginner",
+        patient: {
+          name: "Mateo Silva (Parent: Ana)",
+          demographics: "4 y/o Male",
+          cc: "Fever & right ear pulling x 2 days",
+          vitals: "Temp 38.6°C (101.5°F) | HR 118 | RR 22",
+          focus: "Pediatric History, Fever, Antibiotic Instructions"
+        },
+        soapSummary: `
+          <strong>Encounter Clinical Takeaways (Spanish → English):</strong><br>
+          • <em>¿Desde cuándo tiene fiebre?</em> = 
