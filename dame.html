@@ -1,0 +1,1197 @@
+html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador Interactivo de Tipos de Muestreo en Salud Pública</title>
+    <!-- Tailwind CSS para diseño moderno y responsivo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome para iconografía clínica y estadística -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+        /* Animaciones suaves para los sujetos de la población */
+        .subject-node {
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .subject-selected {
+            transform: scale(1.18);
+            box-shadow: 0 0 0 3px #ffffff, 0 0 0 5px #0284c7, 0 8px 15px -3px rgba(2, 132, 199, 0.45);
+            z-index: 20;
+        }
+        .subject-selected-nonprob {
+            transform: scale(1.18);
+            box-shadow: 0 0 0 3px #ffffff, 0 0 0 5px #d97706, 0 8px 15px -3px rgba(217, 119, 6, 0.45);
+            z-index: 20;
+        }
+        .subject-dimmed {
+            opacity: 0.32;
+            transform: scale(0.94);
+        }
+        .cluster-box-selected {
+            border-color: #0284c7 !important;
+            background-color: #e0f2fe !important;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.18);
+        }
+        /* Personalización de scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ENCABEZADO ACADÉMICO -->
+    <header class="bg-gradient-to-r from-slate-900 via-sky-950 to-slate-900 text-white shadow-lg border-b-4 border-amber-400">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-amber-400 text-2xl shadow-inner shrink-0">
+                    <i class="fa-solid fa-staff-snake"></i>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full">
+                            Bioestadística &amp; Salud Pública
+                        </span>
+                        <span class="text-xs text-sky-200 font-medium">
+                            Cátedra de Salud Pública • Escuela de Medicina Luis Razetti (UCV)
+                        </span>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight mt-1">
+                        Simulador Interactivo de Tipos de Muestreo en Salud
+                    </h1>
+                </div>
+            </div>
+            <div class="flex items-center gap-3 bg-white/10 backdrop-blur-sm px-4 py-2.5 rounded-xl border border-white/15 text-xs sm:text-sm">
+                <i class="fa-solid fa-users-viewfinder text-emerald-400 text-lg"></i>
+                <div>
+                    <p class="text-slate-300 leading-tight">Universo Poblacional ($N$)</p>
+                    <p class="font-bold text-white"><span id="header-N">100</span> Unidades Muestrales</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- BARRA DE SELECCIÓN DE CATEGORÍA Y TÉCNICA -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                <div>
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                        <i class="fa-solid fa-sitemap text-sky-600"></i>
+                        1. Clasificación del Tipo de Muestreo
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+                        Selecciona entre métodos <strong>Probabilísticos</strong> (todos tienen probabilidad conocida $>0$) y <strong>No Probabilísticos</strong> (criterio/accesibilidad).
+                    </p>
+                </div>
+
+                <!-- Switch Categoría Principal -->
+                <div class="inline-flex rounded-xl bg-slate-100 p-1.5 border border-slate-200 self-start lg:self-auto">
+                    <button id="btn-cat-prob" onclick="setCategory('probabilistico')"
+                        class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-sky-600 text-white shadow-sm">
+                        <i class="fa-solid fa-dice"></i>
+                        Probabilístico (4)
+                    </button>
+                    <button id="btn-cat-nonprob" onclick="setCategory('no_probabilistico')"
+                        class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-2 text-slate-600 hover:text-slate-900">
+                        <i class="fa-solid fa-hand-pointer"></i>
+                        No Probabilístico (4)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Botones de las 4 técnicas de la categoría activa -->
+            <div id="method-buttons-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-4">
+                <!-- Se renderizan dinámicamente con JS -->
+            </div>
+        </section>
+
+        <!-- ÁREA CENTRAL: VISUALIZACIÓN GRÁFICA + PANEL DE CONTROLES Y TEORÍA -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- COLUMNA IZQUIERDA (7 cols): CANVAS / CUADRÍCULA DE POBLACIÓN N -->
+            <section class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                <!-- Barra superior de la visualización -->
+                <div class="bg-slate-50 px-4 sm:px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span id="badge-category" class="text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200">
+                                Muestreo Probabilístico
+                            </span>
+                            <span id="badge-scenario" class="text-xs font-medium text-slate-500">
+                                <i class="fa-solid fa-hospital mr-1"></i>Marco Muestral Hospitalario
+                            </span>
+                        </div>
+                        <h3 id="viz-title" class="text-lg font-extrabold text-slate-900 mt-1">
+                            Muestreo Aleatorio Simple (MAS)
+                        </h3>
+                    </div>
+
+                    <!-- Contador de Muestra Seleccionada -->
+                    <div class="flex items-center gap-3 bg-white px-3.5 py-2 rounded-xl border border-slate-200 shadow-xs">
+                        <div class="text-right">
+                            <span class="block text-[11px] font-semibold text-slate-400 uppercase">Muestra ($n$)</span>
+                            <span id="stat-selected-count" class="text-lg font-black text-sky-600">0</span>
+                            <span class="text-xs text-slate-500 font-medium">/ <span id="stat-target-n">20</span></span>
+                        </div>
+                        <div class="h-8 w-px bg-slate-200"></div>
+                        <div>
+                            <span class="block text-[11px] font-semibold text-slate-400 uppercase">Fracción ($n/N$)</span>
+                            <span id="stat-fraction" class="text-sm font-bold text-slate-700">0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Controles Interactivos de Simulación -->
+                <div class="px-4 sm:px-6 py-3.5 bg-white border-b border-slate-100 flex flex-wrap items-center justify-between gap-4">
+                    <!-- Control Tamaño de Muestra (n) o Parámetro específico -->
+                    <div id="sample-size-control" class="flex items-center gap-3 flex-1 min-w-[210px]">
+                        <label for="input-n" class="text-xs font-bold text-slate-700 whitespace-nowrap">
+                            <span id="label-n">Tamaño muestra ($n$):</span>
+                        </label>
+                        <input id="input-n" type="range" min="8" max="40" step="4" value="20"
+                            class="w-full accent-sky-600 cursor-pointer h-2 bg-slate-200 rounded-lg">
+                        <span id="display-n" class="text-xs font-extrabold bg-slate-100 text-slate-800 px-2.5 py-1 rounded-md border border-slate-200 min-w-[2.5rem] text-center">
+                            20
+                        </span>
+                    </div>
+
+                    <!-- Toggle específico para Muestreo por Cuotas (Proporcional vs No Proporcional) -->
+                    <div id="quota-mode-control" class="hidden items-center gap-2 bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200">
+                        <span class="text-xs font-bold text-amber-900">Tipo de cuota:</span>
+                        <select id="select-quota-type" onchange="runSimulation()"
+                            class="text-xs font-semibold bg-white border border-amber-300 rounded-lg px-2 py-1 text-slate-800 focus:outline-none">
+                            <option value="proporcional">Proporcional (misma % población)</option>
+                            <option value="no_proporcional">No Proporcional (cuota fija igual)</option>
+                        </select>
+                    </div>
+
+                    <!-- Toggle específico para Muestreo Sistemático (Periodicidad) -->
+                    <div id="periodic-mode-control" class="hidden items-center gap-2 bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200">
+                        <input type="checkbox" id="chk-periodicity" onchange="updateMethodUI()" class="rounded text-amber-600 focus:ring-amber-500 cursor-pointer">
+                        <label for="chk-periodicity" class="text-xs font-bold text-amber-900 cursor-pointer select-none">
+                            Simular sesgo de periodicidad
+                        </label>
+                    </div>
+
+                    <!-- Botones de Acción -->
+                    <div class="flex items-center gap-2 ml-auto">
+                        <button onclick="resetSelection()"
+                            class="px-3 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors flex items-center gap-1.5">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            Limpiar
+                        </button>
+                        <button id="btn-run-sim" onclick="runSimulation()"
+                            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-sky-600 hover:bg-sky-700 active:scale-95 transition-all shadow-sm flex items-center gap-2">
+                            <i class="fa-solid fa-play"></i>
+                            Simular Selección
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Leyenda Dinámica de la Población -->
+                <div id="legend-bar" class="px-4 sm:px-6 py-2.5 bg-slate-50/70 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <!-- Se llena dinámicamente según el método -->
+                </div>
+
+                <!-- CONTENEDOR GRÁFICO DE LA POBLACIÓN (N = 100) -->
+                <div class="p-4 sm:p-6 relative bg-slate-50/40 flex-1 flex flex-col justify-center">
+                    <!-- SVG Overlay para dibujar líneas de conexión en Bola de Nieve o Saltos en Sistemático -->
+                    <div id="grid-wrapper" class="relative mx-auto w-full max-w-2xl">
+                        <svg id="connection-svg" class="absolute inset-0 w-full h-full pointer-events-none z-10"></svg>
+                        <div id="population-grid" class="grid grid-cols-10 gap-1.5 sm:gap-2.5 relative z-0">
+                            <!-- Los 100 nodos de pacientes/individuos se generan aquí -->
+                        </div>
+                    </div>
+
+                    <!-- Barra de estado / Bitácora en vivo de la simulación -->
+                    <div id="simulation-log" class="mt-5 p-3.5 rounded-xl bg-slate-900 text-slate-100 text-xs font-mono flex items-start gap-3 shadow-inner">
+                        <i class="fa-solid fa-terminal text-emerald-400 mt-0.5"></i>
+                        <div id="log-text" class="leading-relaxed">
+                            Listo para simular. Presiona <strong>"Simular Selección"</strong> para observar el mecanismo muestral sobre la población $N = 100$.
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- COLUMNA DERECHA (5 cols): PANEL DE CONTEXTO CLÍNICO Y TEORÍA APLICADA -->
+            <aside class="lg:col-span-5 space-y-5">
+
+                <!-- Tarjeta Teórica Principal (Basada fielmente en las láminas) -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-amber-300/90 px-5 py-3.5 border-b border-amber-400/50 flex items-center justify-between">
+                        <h3 class="text-sm font-extrabold uppercase tracking-wide text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-book-medical text-slate-800"></i>
+                            Ficha Metodológica y Clínica
+                        </h3>
+                        <span id="card-tag" class="text-[11px] font-bold bg-slate-900 text-amber-300 px-2.5 py-0.5 rounded-full">
+                            Probabilístico
+                        </span>
+                    </div>
+
+                    <div class="p-5 space-y-4">
+                        <!-- Definición -->
+                        <div>
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">
+                                Definición Conceptual
+                            </h4>
+                            <p id="info-definition" class="text-sm text-slate-700 leading-relaxed">
+                                <!-- Dinámico -->
+                            </p>
+                        </div>
+
+                        <!-- Ejemplo en Salud Pública / Epidemiología -->
+                        <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200/80">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-sky-800 flex items-center gap-1.5 mb-1.5">
+                                <i class="fa-solid fa-stethoscope"></i>
+                                Aplicación en Salud Pública / Clínica
+                            </h4>
+                            <p id="info-health-example" class="text-xs sm:text-sm text-sky-950 leading-relaxed">
+                                <!-- Dinámico -->
+                            </p>
+                        </div>
+
+                        <!-- Ventajas y Requisitos -->
+                        <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200/80">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5 mb-1.5">
+                                <i class="fa-solid fa-circle-check"></i>
+                                Ventajas y Requisitos
+                            </h4>
+                            <p id="info-pros" class="text-xs sm:text-sm text-emerald-950 leading-relaxed">
+                                <!-- Dinámico -->
+                            </p>
+                        </div>
+
+                        <!-- Desventajas / Riesgos Metodológicos -->
+                        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-800 flex items-center gap-1.5 mb-1.5">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                                Desventajas y Riesgos Metodológicos
+                            </h4>
+                            <p id="info-cons" class="text-xs sm:text-sm text-amber-950 leading-relaxed">
+                                <!-- Dinámico -->
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tarjeta de Desglose Cuantitativo de la Muestra Obtenida -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center justify-between mb-3">
+                        <span><i class="fa-solid fa-chart-pie text-sky-600 mr-1.5"></i>Composición de la Muestra Obtenida</span>
+                        <span class="text-[11px] font-normal text-slate-400">Comparación Población vs Muestra</span>
+                    </h4>
+                    <div id="breakdown-container" class="space-y-3 text-xs">
+                        <p class="text-slate-400 italic text-center py-4">
+                            Ejecuta una simulación para comparar la distribución poblacional frente a la muestra extraída.
+                        </p>
+                    </div>
+                </div>
+
+            </aside>
+        </div>
+
+        <!-- SECCIÓN INFERIOR: CUADRO COMPARATIVO RÁPIDO (¿CUÁNDO UTILIZAR CADA UNO?) -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
+                <div>
+                    <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-scale-balanced text-amber-500"></i>
+                        ¿Cuándo utilizar muestreo probabilístico vs. no probabilístico en investigación en salud?
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        Síntesis metodológica basada en Orellana Suárez &amp; Cañarte Vélez (Bioestadística aplicada a investigaciones científicas en salud).
+                    </p>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 text-xs sm:text-sm">
+                <div class="p-4 rounded-xl bg-sky-50/70 border border-sky-200">
+                    <h4 class="font-bold text-sky-900 flex items-center gap-2 mb-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span>
+                        Muestreo Probabilístico (Inferencia Estadística)
+                    </h4>
+                    <ul class="space-y-1.5 text-slate-700 list-disc list-inside">
+                        <li>Permite <strong>extrapolar y generalizar</strong> resultados de la muestra hacia toda la población diana con un margen de error medible.</li>
+                        <li>Indispensable en estudios epidemiológicos analíticos, ensayos clínicos y encuestas nacionales de prevalencia.</li>
+                        <li>Exige disponer de un <strong>marco muestral</strong> completo o bien delimitado geográficamente (conglomerados).</li>
+                    </ul>
+                </div>
+                <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200">
+                    <h4 class="font-bold text-amber-900 flex items-center gap-2 mb-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-600"></span>
+                        Muestreo No Probabilístico (Exploratorio / Clínico Operativo)
+                    </h4>
+                    <ul class="space-y-1.5 text-slate-700 list-disc list-inside">
+                        <li>Útil en fases exploratorias, estudios piloto, series de casos clínicos o cuando <strong>no existe marco muestral</strong>.</li>
+                        <li>Indispensable cuando se estudian <strong>poblaciones ocultas o de difícil acceso</strong> social (ej. mediante bola de nieve).</li>
+                        <li><strong>Limitación crítica:</strong> Introduce riesgo de sesgo de selección y no permite calcular el error muestral probabilístico.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="bg-slate-900 text-slate-400 text-xs py-4 px-6 border-t border-slate-800 mt-8">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+            <p>Recurso Didáctico Interactivo • Cátedra de Salud Pública — Escuela de Medicina Luis Razetti (UCV).</p>
+            <p class="text-slate-500">Ref. teórica: Orellana Suárez KD, Cañarte Vélez JC (2022); Martínez PCC, Guzmán LGG (2003).</p>
+        </div>
+    </footer>
+
+    <!-- LÓGICA DE SIMULACIÓN EN JAVASCRIPT -->
+    <script>
+        /**
+         * BASE DE DATOS DE MÉTODOS DE MUESTREO
+         * Extraída y estructurada fielmente a partir de las láminas de la Cátedra de Salud Pública.
+         */
+        const SAMPLING_METHODS = {
+            // ==================== PROBABILÍSTICOS ====================
+            aleatorio_simple: {
+                id: 'aleatorio_simple',
+                category: 'probabilistico',
+                name: 'Aleatorio Simple',
+                shortName: 'Aleatorio Simple',
+                icon: 'fa-shuffle',
+                scenario: 'Listado de Pacientes en Consulta (N = 100)',
+                defaultN: 20,
+                minN: 10,
+                maxN: 40,
+                stepN: 5,
+                definition: 'Se caracteriza porque cada unidad de la población tiene exactamente la misma probabilidad equitativa ($p = n/N$) de ser incluida en la muestra, seleccionándose totalmente al azar.',
+                healthExample: 'De un registro numerado de 100 pacientes hipertensos atendidos en un ambulatorio durante el mes, se sortean aleatoriamente 20 historias clínicas mediante números aleatorios para auditar el cumplimiento del tratamiento.',
+                pros: 'Es el método conceptualmente más simple, rápido e imparcial, y existe software estadístico estándar para ejecutarlo automáticamente.',
+                cons: 'Desventaja: No puede utilizarse fácilmente cuando el universo es muy grande o disperso, siendo aplicable principalmente cuando la población es pequeña y se cuenta con un marco muestral o listado completo de todas las unidades.',
+                layoutType: 'standard'
+            },
+            estratificado: {
+                id: 'estratificado',
+                category: 'probabilistico',
+                name: 'Aleatorio Estratificado',
+                shortName: 'Estratificado',
+                icon: 'fa-layer-group',
+                scenario: 'Población por Estado Nutricional / IMC (N = 100)',
+                defaultN: 20,
+                minN: 10,
+                maxN: 40,
+                stepN: 10,
+                definition: 'Consiste en dividir la población de $N$ individuos en subpoblaciones o estratos homogéneos internamente, atendiendo a criterios clínicos o demográficos importantes para el estudio, extrayendo luego muestras aleatorias de cada estrato.',
+                healthExample: 'En una pesquisa nutricional en 100 adultos (10% Bajo peso, 40% Normopeso, 30% Sobrepeso, 20% Obesidad), se aplica afijación proporcional: si se extraen 20 pacientes, se seleccionan al azar 2 de bajo peso, 8 normopeso, 6 con sobrepeso y 4 con obesidad.',
+                pros: 'Mediante afijación proporcional, la muestra garantiza exactamente las mismas proporciones observadas en la población real, reduciendo la varianza y aumentando la precisión de las estimaciones.',
+                cons: 'Requiere conocer previamente la distribución de la variable de estratificación para cada individuo del marco muestral antes de extraer la muestra.',
+                layoutType: 'strata'
+            },
+            sistematico: {
+                id: 'sistematico',
+                category: 'probabilistico',
+                name: 'Muestreo Sistemático',
+                shortName: 'Sistemático',
+                icon: 'fa-arrows-left-right-to-line',
+                scenario: 'Orden de Llegada a Triaje / Emergencia (N = 100)',
+                defaultN: 20,
+                minN: 10,
+                maxN: 25,
+                stepN: 5,
+                definition: 'Exige numerar todos los elementos de la población ($1$ a $N$), pero en lugar de extraer $n$ números aleatorios, solo se extrae un punto de arranque aleatorio ($r$) entre $1$ y $k$, seleccionando luego cada $k$-ésimo individuo ($k = N/n$).',
+                healthExample: 'Si acuden 100 pacientes al servicio de triaje en un día y se desea una muestra de $n = 20$, el intervalo constante es $k = 100 / 20 = 5$. Si el arranque aleatorio es el paciente #3, se seleccionan los pacientes #3, #8, #13, #18, ..., #98.',
+                pros: 'Muy fácil de aplicar en flujos continuos de pacientes (ej. ingreso a consulta o egresos hospitalarios) sin necesidad de generar múltiples números aleatorios.',
+                cons: 'Riesgo metodológico: Si existen periodicidades ocultas en el ordenamiento de la población (ej. cada 5to turno corresponde a un especialista o patología específica), se introduce una homogeneidad artificial sesgada.',
+                layoutType: 'systematic'
+            },
+            conglomerados: {
+                id: 'conglomerados',
+                category: 'probabilistico',
+                name: 'Por Conglomerados',
+                shortName: 'Conglomerados',
+                icon: 'fa-cubes',
+                scenario: '10 Ambulatorios / Salas Hospitalarias (10 pac. c/u)',
+                defaultN: 30,
+                minN: 10,
+                maxN: 50,
+                stepN: 10,
+                definition: 'Consiste en la identificación de grupos naturales o conglomerados (unidades primarias) donde cada grupo presenta internamente toda la variabilidad observada en la población. Se seleccionan aleatoriamente ciertos conglomerados y se investiga a todos sus integrantes.',
+                healthExample: 'Para evaluar cobertura vacunal en un distrito sanitario dividido en 10 sectores comunitarios (conglomerados de 10 familias cada uno), se sortean aleatoriamente 3 sectores completos y se encuestan todos los hogares dentro de esos 3 sectores.',
+                pros: 'Reduce drásticamente los costos operativos y el tiempo de traslado en encuestas epidemiológicas comunitarias, ya que no exige un listado previo de cada individuo del universo.',
+                cons: 'Suele presentar mayor error muestral que el aleatorio simple si los individuos dentro de un mismo conglomerado son demasiado parecidos entre sí (homogeneidad intraclase).',
+                layoutType: 'clusters'
+            },
+
+            // ==================== NO PROBABILÍSTICOS ====================
+            conveniencia: {
+                id: 'conveniencia',
+                category: 'no_probabilistico',
+                name: 'Por Conveniencia',
+                shortName: 'Conveniencia',
+                icon: 'fa-user-check',
+                scenario: 'Pacientes Accesibles en Consulta Externa Hoy',
+                defaultN: 20,
+                minN: 10,
+                maxN: 40,
+                stepN: 5,
+                definition: 'Técnica de muestreo no probabilística donde las unidades de la población se seleccionan únicamente porque están convenientemente disponibles y accesibles para el investigador en el momento del estudio.',
+                healthExample: 'Un investigador clínico encuesta a los primeros 20 pacientes que acuden hoy a la consulta externa del hospital universitario, o utiliza a estudiantes universitarios cercanos y conocidos por ser de fácil acceso.',
+                pros: 'Bajo costo, máxima rapidez de recolección y utilidad práctica en pruebas piloto o validación preliminar de cuestionarios clínicos.',
+                cons: 'Alto sesgo de selección: quienes están disponibles en un lugar u hora determinada no representan necesariamente al conjunto de toda la población.',
+                layoutType: 'convenience'
+            },
+            voluntario: {
+                id: 'voluntario',
+                category: 'no_probabilistico',
+                name: 'Muestreo Voluntario',
+                shortName: 'Voluntario',
+                icon: 'fa-hand-paper',
+                scenario: 'Convocatoria Abierta a Estudiantes de Salud',
+                defaultN: 20,
+                minN: 10,
+                maxN: 35,
+                stepN: 5,
+                definition: 'Se realiza un llamado abierto a la población para participar en el estudio; el informante decide por iniciativa propia y de forma voluntaria suministrar información sin haber sido seleccionado aleatoriamente.',
+                healthExample: 'Se lanza un anuncio en la Facultad de Medicina o Laboratorio Clínico convocando a una reunión o formulario digital para evaluar la calidad de la enseñanza o hábitos de sueño; participan únicamente quienes deciden acudir voluntariamente.',
+                pros: 'Garantiza alta motivación y disposición de los participantes para responder encuestas extensas o someterse a mediciones.',
+                cons: 'Sesgo de autoselección: las personas que se ofrecen voluntariamente suelen tener opiniones extremas o características de salud muy distintas a quienes no participan.',
+                layoutType: 'volunteer'
+            },
+            cuotas: {
+                id: 'cuotas',
+                category: 'no_probabilistico',
+                name: 'Muestreo por Cuotas',
+                shortName: 'Por Cuotas',
+                icon: 'fa-clipboard-list',
+                scenario: 'Subgrupos Clínicos con Cuota Fija (N = 100)',
+                defaultN: 20,
+                minN: 10,
+                maxN: 40,
+                stepN: 10,
+                definition: 'Se seleccionan personas de forma no aleatoria (por accesibilidad) hasta completar una cuota numérica fija previamente establecida para cada subgrupo o categoría relevante de la población.',
+                healthExample: 'En un estudio sobre percepción de servicios de salud, se fija reclutar por conveniencia 20 pacientes repartidos según cuotas: en cuota proporcional se respeta el % poblacional (2, 8, 6, 4); en cuota no proporcional se exige un número igual (ej. 5 de cada grupo) para comparar subgrupos pequeños.',
+                pros: 'Asegura representación numérica suficiente de subgrupos minoritarios sin necesidad de contar con un marco muestral probabilístico.',
+                cons: 'Aunque imita visualmente al muestreo estratificado, la selección dentro de cada cuota sigue siendo no aleatoria, manteniendo riesgo de sesgo del encuestador.',
+                layoutType: 'strata'
+            },
+            bola_nieve: {
+                id: 'bola_nieve',
+                category: 'no_probabilistico',
+                name: 'Bola de Nieve',
+                shortName: 'Bola de Nieve',
+                icon: 'fa-diagram-project',
+                scenario: 'Población Oculta o de Difícil Acceso Social',
+                defaultN: 18,
+                minN: 8,
+                maxN: 30,
+                stepN: 2,
+                definition: 'Se comienza identificando a un "caso índice" (semilla) que cumpla con los criterios de inclusión del estudio; luego se le pide que refiera o recomiende a otros conocidos que compartan esa misma condición, creciendo la muestra en cadena.',
+                healthExample: 'Investigación en salud pública sobre poblaciones vulnerables o de difícil acceso por estigma social (personas con consumo problemático de sustancias, pacientes con enfermedades raras no registradas o trabajadores sexuales), donde cada participante conecta al equipo con sus pares.',
+                pros: 'Permite acceder a poblaciones ocultas donde es imposible construir un marco muestral institucional.',
+                cons: 'Las redes sociales de referencia tienden a ser homogéneas (los participantes recomiendan a personas similares a ellos), generando sesgo de red y excluyendo a individuos aislados.',
+                layoutType: 'snowball'
+            }
+        };
+
+        /**
+         * ESTADO GLOBAL DEL SIMULADOR
+         */
+        const TOTAL_N = 100;
+        let currentCategory = 'probabilistico';
+        let currentMethodId = 'aleatorio_simple';
+        let populationData = [];
+        let selectedIndices = [];
+        let snowballLinks = []; // Pares [origen, destino] para dibujar red
+        let animationTimers = [];
+
+        // Definición de los 4 estratos clínicos (Estado Nutricional - IMC)
+        // Proporciones poblacionales exactas en N = 100: 10%, 40%, 30%, 20%
+        const STRATA_META = [
+            { id: 0, name: 'Bajo peso', count: 10, colorBg: 'bg-indigo-500', colorBorder: 'border-indigo-600', badge: 'bg-indigo-100 text-indigo-800', dot: 'bg-indigo-500' },
+            { id: 1, name: 'Normopeso', count: 40, colorBg: 'bg-emerald-500', colorBorder: 'border-emerald-600', badge: 'bg-emerald-100 text-emerald-800', dot: 'bg-emerald-500' },
+            { id: 2, name: 'Sobrepeso', count: 30, colorBg: 'bg-amber-500', colorBorder: 'border-amber-600', badge: 'bg-amber-100 text-amber-800', dot: 'bg-amber-500' },
+            { id: 3, name: 'Obesidad', count: 20, colorBg: 'bg-rose-500', colorBorder: 'border-rose-600', badge: 'bg-rose-100 text-rose-800', dot: 'bg-rose-500' }
+        ];
+
+        /**
+         * INICIALIZACIÓN DE LA POBLACIÓN BASE (N = 100)
+         */
+        function initPopulation() {
+            populationData = [];
+            // Asignar estratos en bloques ordenados (0..9 Bajo peso, 10..49 Normopeso, 50..79 Sobrepeso, 80..99 Obesidad)
+            let idx = 0;
+            STRATA_META.forEach(stratum => {
+                for (let i = 0; i < stratum.count; i++) {
+                    populationData.push({
+                        index: idx,
+                        number: idx + 1,
+                        stratum: stratum.id,
+                        cluster: Math.floor(idx / 10), // 10 conglomerados de 10 sujetos cada uno
+                        // Atributo periódico cada 5 sujetos (para demostrar sesgo de periodicidad en sistemático)
+                        isPeriodicCase: ((idx + 1) % 5 === 3),
+                        // Disposición voluntaria simulada (aprox 35% de la población responde a llamados abiertos)
+                        isVolunteerWilling: [2, 5, 7, 11, 14, 18, 19, 23, 27, 30, 33, 36, 41, 44, 48, 52, 55, 59, 61, 64, 68, 72, 75, 79, 82, 85, 88, 91, 94, 96, 99].includes(idx),
+                        // Pertenece a red oculta de difícil acceso (para Bola de Nieve)
+                        isHiddenGroup: [4, 6, 13, 15, 16, 24, 25, 26, 34, 35, 43, 45, 46, 54, 56, 63, 65, 66, 74, 76, 77, 84, 86, 87, 93, 95, 97, 98].includes(idx)
+                    });
+                    idx++;
+                }
+            });
+        }
+
+        /**
+         * CAMBIO DE CATEGORÍA (PROBABILÍSTICO VS NO PROBABILÍSTICO)
+         */
+        function setCategory(cat) {
+            currentCategory = cat;
+            const btnProb = document.getElementById('btn-cat-prob');
+            const btnNonProb = document.getElementById('btn-cat-nonprob');
+
+            if (cat === 'probabilistico') {
+                btnProb.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-sky-600 text-white shadow-sm';
+                btnNonProb.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-2 text-slate-600 hover:text-slate-900';
+                currentMethodId = 'aleatorio_simple';
+            } else {
+                btnNonProb.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-amber-600 text-white shadow-sm';
+                btnProb.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-2 text-slate-600 hover:text-slate-900';
+                currentMethodId = 'conveniencia';
+            }
+
+            renderMethodButtons();
+            selectMethod(currentMethodId);
+        }
+
+        /**
+         * RENDERIZAR BOTONES DE LOS 4 MÉTODOS DE LA CATEGORÍA ACTIVA
+         */
+        function renderMethodButtons() {
+            const container = document.getElementById('method-buttons-container');
+            container.innerHTML = '';
+
+            const methods = Object.values(SAMPLING_METHODS).filter(m => m.category === currentCategory);
+            const activeRing = currentCategory === 'probabilistico'
+                ? 'border-sky-600 bg-sky-50/80 ring-2 ring-sky-500/30 text-sky-950'
+                : 'border-amber-600 bg-amber-50/80 ring-2 ring-amber-500/30 text-amber-950';
+            const activeIconBg = currentCategory === 'probabilistico' ? 'bg-sky-600 text-white' : 'bg-amber-600 text-white';
+
+            methods.forEach((method, idx) => {
+                const isActive = method.id === currentMethodId;
+                const btn = document.createElement('button');
+                btn.onclick = () => selectMethod(method.id);
+                btn.className = `p-3.5 rounded-xl border text-left transition-all flex items-start gap-3 ${
+                    isActive
+                        ? activeRing + ' shadow-xs'
+                        : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50 text-slate-700'
+                }`;
+
+                btn.innerHTML = `
+                    <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${
+                        isActive ? activeIconBg : 'bg-slate-100 text-slate-500'
+                    }">
+                        <i class="fa-solid ${method.icon}"></i>
+                    </div>
+                    <div>
+                        <span class="block text-[10px] font-bold uppercase tracking-wider ${
+                            isActive ? (currentCategory === 'probabilistico' ? 'text-sky-700' : 'text-amber-700') : 'text-slate-400'
+                        }">
+                            Técnica ${idx + 1}
+                        </span>
+                        <span class="font-bold text-xs sm:text-sm block leading-snug mt-0.5">${method.name}</span>
+                    </div>
+                `;
+                container.appendChild(btn);
+            });
+        }
+
+        /**
+         * SELECCIONAR UNA TÉCNICA ESPECÍFICA Y ACTUALIZAR INTERFAZ
+         */
+        function selectMethod(methodId) {
+            currentMethodId = methodId;
+            renderMethodButtons();
+            updateMethodUI();
+            resetSelection();
+        }
+
+        /**
+         * ACTUALIZA TEXTOS TEÓRICOS, CONTROLES Y ESTRUCTURA VISUAL DEL GRID
+         */
+        function updateMethodUI() {
+            const method = SAMPLING_METHODS[currentMethodId];
+            const isProb = method.category === 'probabilistico';
+
+            // Encabezados y badges
+            document.getElementById('viz-title').textContent = method.name;
+            document.getElementById('badge-scenario').innerHTML = `<i class="fa-solid fa-hospital mr-1"></i>${method.scenario}`;
+
+            const badgeCat = document.getElementById('badge-category');
+            const cardTag = document.getElementById('card-tag');
+            const btnRun = document.getElementById('btn-run-sim');
+            const inputN = document.getElementById('input-n');
+
+            if (isProb) {
+                badgeCat.textContent = 'Muestreo Probabilístico';
+                badgeCat.className = 'text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200';
+                cardTag.textContent = 'Probabilístico';
+                cardTag.className = 'text-[11px] font-bold bg-sky-900 text-sky-200 px-2.5 py-0.5 rounded-full';
+                btnRun.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-sky-600 hover:bg-sky-700 active:scale-95 transition-all shadow-sm flex items-center gap-2';
+                inputN.className = 'w-full accent-sky-600 cursor-pointer h-2 bg-slate-200 rounded-lg';
+            } else {
+                badgeCat.textContent = 'Muestreo No Probabilístico';
+                badgeCat.className = 'text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200';
+                cardTag.textContent = 'No Probabilístico';
+                cardTag.className = 'text-[11px] font-bold bg-amber-900 text-amber-200 px-2.5 py-0.5 rounded-full';
+                btnRun.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-amber-600 hover:bg-amber-700 active:scale-95 transition-all shadow-sm flex items-center gap-2';
+                inputN.className = 'w-full accent-amber-600 cursor-pointer h-2 bg-slate-200 rounded-lg';
+            }
+
+            // Configurar slider de tamaño de muestra n
+            inputN.min = method.minN;
+            inputN.max = method.maxN;
+            inputN.step = method.stepN;
+            inputN.value = method.defaultN;
+            document.getElementById('display-n').textContent = method.defaultN;
+            document.getElementById('stat-target-n').textContent = method.defaultN;
+
+            // Etiqueta especial para conglomerados
+            document.getElementById('label-n').textContent = method.id === 'conglomerados'
+                ? 'Muestra (10/congl.):'
+                : 'Tamaño muestra ($n$):';
+
+            // Mostrar/ocultar controles especiales
+            const quotaControl = document.getElementById('quota-mode-control');
+            quotaControl.style.display = method.id === 'cuotas' ? 'flex' : 'none';
+
+            const periodicControl = document.getElementById('periodic-mode-control');
+            periodicControl.style.display = method.id === 'sistematico' ? 'flex' : 'none';
+
+            // Rellenar tarjeta teórica
+            document.getElementById('info-definition').innerHTML = method.definition;
+            document.getElementById('info-health-example').innerHTML = method.healthExample;
+            document.getElementById('info-pros').innerHTML = method.pros;
+            document.getElementById('info-cons').innerHTML = method.cons;
+
+            // Renderizar Leyenda y Cuadrícula base
+            renderLegend(method);
+            renderPopulationGrid(method);
+        }
+
+        /**
+         * RENDERIZAR LEYENDA VISUAL SEGÚN EL TIPO DE MUESTREO
+         */
+        function renderLegend(method) {
+            const legendBar = document.getElementById('legend-bar');
+            const selRingClass = method.category === 'probabilistico' ? 'ring-2 ring-sky-600 bg-sky-100' : 'ring-2 ring-amber-600 bg-amber-100';
+
+            if (method.layoutType === 'strata') {
+                legendBar.innerHTML = `
+                    <div class="flex flex-wrap items-center gap-3">
+                        <span class="font-bold text-slate-600">Estratos (IMC):</span>
+                        ${STRATA_META.map(s => `
+                            <span class="inline-flex items-center gap-1.5 text-slate-700 font-medium">
+                                <span class="w-3 h-3 rounded-sm ${s.dot}"></span>
+                                ${s.name} (${s.count}%)
+                            </span>
+                        `).join('')}
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 font-bold text-slate-700">
+                        <span class="w-3.5 h-3.5 rounded-full ${selRingClass} inline-block"></span> Seleccionado
+                    </span>
+                `;
+            } else if (method.layoutType === 'clusters') {
+                legendBar.innerHTML = `
+                    <div class="flex items-center gap-2 text-slate-600">
+                        <i class="fa-solid fa-building-user text-sky-600"></i>
+                        <span><strong>10 Conglomerados</strong> (Ambulatorios/Sectores de 10 pacientes c/u con variabilidad interna)</span>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 font-bold text-sky-800">
+                        <span class="w-3.5 h-3.5 rounded bg-sky-200 border border-sky-600 inline-block"></span> Conglomerado sorteado
+                    </span>
+                `;
+            } else if (method.layoutType === 'systematic') {
+                const showPer = document.getElementById('chk-periodicity').checked;
+                legendBar.innerHTML = `
+                    <div class="flex flex-wrap items-center gap-3 text-slate-600">
+                        <span><strong>Orden numerado:</strong> #1 al #100 según llegada</span>
+                        ${showPer ? `<span class="inline-flex items-center gap-1 text-rose-700 font-bold"><span class="w-3 h-3 rounded-full bg-rose-500"></span> Turno periódico (cada 5to)</span>` : ''}
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 font-bold text-sky-800">
+                        <span class="w-3.5 h-3.5 rounded-full ${selRingClass} inline-block"></span> Salto +k
+                    </span>
+                `;
+            } else if (method.layoutType === 'volunteer') {
+                legendBar.innerHTML = `
+                    <div class="flex flex-wrap items-center gap-3 text-slate-600">
+                        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-teal-500"></span> Disposición a participar voluntariamente</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-slate-300"></span> No responde al llamado</span>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 font-bold text-amber-800">
+                        <span class="w-3.5 h-3.5 rounded-full ${selRingClass} inline-block"></span> Voluntario incluido
+                    </span>
+                `;
+            } else if (method.layoutType === 'snowball') {
+                legendBar.innerHTML = `
+                    <div class="flex flex-wrap items-center gap-3 text-slate-600">
+                        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-purple-600"></span> Población oculta / difícil acceso</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-slate-300"></span> Población general</span>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 font-bold text-amber-800">
+                        <i class="fa-solid fa-share-nodes text-amber-600"></i> Red de referidos
+                    </span>
+                `;
+            } else {
+                legendBar.innerHTML = `
+                    <div class="flex items-center gap-2 text-slate-600">
+                        <i class="fa-solid fa-users text-slate-500"></i>
+                        <span>Cada ficha representa una unidad muestral numerada ($1$ a $100$)</span>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 font-bold text-slate-700">
+                        <span class="w-3.5 h-3.5 rounded-full ${selRingClass} inline-block"></span> Individuo seleccionado
+                    </span>
+                `;
+            }
+        }
+
+        /**
+         * RENDERIZAR LA CUADRÍCULA VISUAL DE LOS 100 INDIVIDUOS
+         */
+        function renderPopulationGrid(method) {
+            const grid = document.getElementById('population-grid');
+            const svg = document.getElementById('connection-svg');
+            svg.innerHTML = '';
+            grid.innerHTML = '';
+
+            // Diseño especial agrupado en 10 cajas si es Muestreo por Conglomerados
+            if (method.layoutType === 'clusters') {
+                grid.className = 'grid grid-cols-2 sm:grid-cols-5 gap-3 relative z-0';
+                for (let c = 0; c < 10; c++) {
+                    const clusterBox = document.createElement('div');
+                    clusterBox.id = `cluster-box-${c}`;
+                    clusterBox.className = 'p-2.5 rounded-xl border-2 border-slate-200 bg-white transition-all duration-300';
+                    clusterBox.innerHTML = `
+                        <div class="flex items-center justify-between text-[10px] font-bold text-slate-500 mb-2 pb-1 border-b border-slate-100">
+                            <span>Sector #${c + 1}</span>
+                            <span class="text-slate-400">n=10</span>
+                        </div>
+                        <div class="grid grid-cols-5 gap-1" id="cluster-inner-${c}"></div>
+                    `;
+                    grid.appendChild(clusterBox);
+
+                    const inner = clusterBox.querySelector(`#cluster-inner-${c}`);
+                    const members = populationData.filter(p => p.cluster === c);
+                    members.forEach(p => {
+                        inner.appendChild(createNodeElement(p, method, true));
+                    });
+                }
+                return;
+            }
+
+            // Diseño estándar de cuadrícula 10x10 (100 sujetos)
+            grid.className = 'grid grid-cols-10 gap-1.5 sm:gap-2 relative z-0';
+            populationData.forEach(p => {
+                grid.appendChild(createNodeElement(p, method, false));
+            });
+        }
+
+        /**
+         * CREA EL ELEMENTO VISUAL DE CADA SUJETO / PACIENTE
+         */
+        function createNodeElement(person, method, compact) {
+            const node = document.createElement('div');
+            node.id = `node-${person.index}`;
+            const sizeClasses = compact
+                ? 'h-6 text-[9px] rounded-md'
+                : 'h-8 sm:h-9 text-[10px] sm:text-xs rounded-lg';
+
+            let colorClasses = 'bg-slate-200 text-slate-700 border border-slate-300';
+
+            if (method.layoutType === 'strata') {
+                const st = STRATA_META[person.stratum];
+                colorClasses = `${st.colorBg} text-white border ${st.colorBorder} font-bold`;
+            } else if (method.layoutType === 'clusters') {
+                // Cada conglomerado tiene variabilidad interna (colores mixtos)
+                const mixColors = ['bg-sky-100 text-sky-800 border-sky-200', 'bg-emerald-100 text-emerald-800 border-emerald-200', 'bg-amber-100 text-amber-800 border-amber-200', 'bg-indigo-100 text-indigo-800 border-indigo-200'];
+                colorClasses = `${mixColors[person.index % 4]} border font-semibold`;
+            } else if (method.layoutType === 'systematic') {
+                const showPer = document.getElementById('chk-periodicity').checked;
+                if (showPer && person.isPeriodicCase) {
+                    colorClasses = 'bg-rose-500 text-white border border-rose-600 font-bold';
+                } else {
+                    colorClasses = 'bg-slate-100 text-slate-700 border border-slate-300 font-semibold';
+                }
+            } else if (method.layoutType === 'volunteer') {
+                colorClasses = person.isVolunteerWilling
+                    ? 'bg-teal-500 text-white border border-teal-600 font-bold'
+                    : 'bg-slate-200/70 text-slate-400 border border-slate-200';
+            } else if (method.layoutType === 'snowball') {
+                colorClasses = person.isHiddenGroup
+                    ? 'bg-purple-600 text-white border border-purple-700 font-bold'
+                    : 'bg-slate-200/70 text-slate-400 border border-slate-200';
+            } else if (method.layoutType === 'convenience') {
+                // Los primeros 25 son los más cercanos/accesibles al investigador (zona de puerta/consulta)
+                colorClasses = person.index < 25
+                    ? 'bg-amber-100 text-amber-900 border border-amber-300 font-semibold'
+                    : 'bg-slate-100 text-slate-500 border border-slate-200';
+            }
+
+            node.className = `subject-node ${sizeClasses} ${colorClasses} flex items-center justify-center select-none cursor-default relative`;
+            node.textContent = person.number;
+            node.title = `Paciente #${person.number} | Estrato: ${STRATA_META[person.stratum].name} | Sector #${person.cluster + 1}`;
+            return node;
+        }
+
+        /**
+         * LIMPIAR SELECCIÓN ACTUAL
+         */
+        function resetSelection() {
+            animationTimers.forEach(t => clearTimeout(t));
+            animationTimers = [];
+            selectedIndices = [];
+            snowballLinks = [];
+
+            const svg = document.getElementById('connection-svg');
+            if (svg) svg.innerHTML = '';
+
+            // Restaurar estilos de nodos y cajas de conglomerados
+            for (let i = 0; i < TOTAL_N; i++) {
+                const el = document.getElementById(`node-${i}`);
+                if (el) {
+                    el.classList.remove('subject-selected', 'subject-selected-nonprob', 'subject-dimmed');
+                }
+            }
+            for (let c = 0; c < 10; c++) {
+                const box = document.getElementById(`cluster-box-${c}`);
+                if (box) box.classList.remove('cluster-box-selected');
+            }
+
+            updateCounters(0);
+            document.getElementById('breakdown-container').innerHTML = `
+                <p class="text-slate-400 italic text-center py-4">
+                    Ejecuta una simulación para comparar la distribución poblacional frente a la muestra extraída.
+                </p>
+            `;
+            document.getElementById('log-text').innerHTML = `Listo para simular <strong>${SAMPLING_METHODS[currentMethodId].name}</strong>. Ajusta $n$ y presiona <strong>"Simular Selección"</strong>.`;
+        }
+
+        /**
+         * EJECUTAR EL ALGORITMO DEL TIPO DE MUESTREO SELECCIONADO
+         */
+        function runSimulation() {
+            resetSelection();
+            const method = SAMPLING_METHODS[currentMethodId];
+            const n = parseInt(document.getElementById('input-n').value, 10);
+            let chosen = [];
+            let logMessage = '';
+
+            // 1. ALEATORIO SIMPLE
+            if (currentMethodId === 'aleatorio_simple') {
+                const pool = Array.from({ length: TOTAL_N }, (_, i) => i);
+                shuffleArray(pool);
+                chosen = pool.slice(0, n).sort((a, b) => a - b);
+                logMessage = `Sorteo aleatorio simple sin reemplazo de $n = ${n}$ pacientes entre $N = 100$. Probabilidad equitativa $p = ${(n / TOTAL_N).toFixed(2)}$ (${n}%). Seleccionados: #${chosen.slice(0, 6).map(i => i + 1).join(', #')}...`;
+            }
+
+            // 2. ESTRATIFICADO (AFIJACIÓN PROPORCIONAL)
+            else if (currentMethodId === 'estratificado') {
+                const details = [];
+                STRATA_META.forEach(st => {
+                    const stratumMembers = populationData.filter(p => p.stratum === st.id).map(p => p.index);
+                    const subN = Math.round((st.count / TOTAL_N) * n);
+                    shuffleArray(stratumMembers);
+                    const picked = stratumMembers.slice(0, subN);
+                    chosen.push(...picked);
+                    details.push(`${st.name}: ${subN}`);
+                });
+                chosen.sort((a, b) => a - b);
+                logMessage = `Afijación proporcional para $n = ${n}$: se mantienen las proporciones poblacionales exactas (${details.join(' | ')}), sorteando al azar dentro de cada estrato clínico.`;
+            }
+
+            // 3. SISTEMÁTICO
+            else if (currentMethodId === 'sistematico') {
+                const k = Math.floor(TOTAL_N / n);
+                const start = Math.floor(Math.random() * k); // Arranque aleatorio 0..k-1
+                for (let i = start; i < TOTAL_N && chosen.length < n; i += k) {
+                    chosen.push(i);
+                }
+                const periodicHits = chosen.filter(idx => populationData[idx].isPeriodicCase).length;
+                const showPer = document.getElementById('chk-periodicity').checked;
+                logMessage = `Intervalo constante $k = 100 / ${n} = ${k}$. Arranque aleatorio en paciente <strong>#${start + 1}</strong>, sumando $+${k}$ sucesivamente.` +
+                    (showPer && periodicHits === chosen.length
+                        ? ` <span class="text-rose-400 font-bold">¡ALERTA DE PERIODICIDAD! El 100% de la muestra cayó en el turno periódico.</span>`
+                        : '');
+            }
+
+            // 4. POR CONGLOMERADOS
+            else if (currentMethodId === 'conglomerados') {
+                const numClustersToPick = Math.max(1, Math.floor(n / 10));
+                const clusterPool = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+                shuffleArray(clusterPool);
+                const pickedClusters = clusterPool.slice(0, numClustersToPick).sort((a, b) => a - b);
+
+                pickedClusters.forEach(cId => {
+                    const box = document.getElementById(`cluster-box-${cId}`);
+                    if (box) box.classList.add('cluster-box-selected');
+                    const members = populationData.filter(p => p.cluster === cId).map(p => p.index);
+                    chosen.push(...members);
+                });
+                logMessage = `Se sortearon aleatoriamente <strong>${numClustersToPick} conglomerados</strong> (Sectores #${pickedClusters.map(c => c + 1).join(', #')}) y se evaluó al 100% de los pacientes dentro de cada sector elegido ($n = ${chosen.length}$).`;
+            }
+
+            // 5. POR CONVENIENCIA
+            else if (currentMethodId === 'conveniencia') {
+                // Toma los primeros n pacientes más cercanos/accesibles en la entrada de consulta
+                chosen = Array.from({ length: n }, (_, i) => i);
+                logMessage = `Se seleccionaron los primeros <strong>$n = ${n}$ pacientes</strong> disponibles en la entrada de consulta externa (#1 al #${n}) por comodidad inmediata del investigador. <span class="text-amber-300">Sesgo: Los estratos #51-#100 tuvieron probabilidad nula de entrar.</span>`;
+            }
+
+            // 6. VOLUNTARIO
+            else if (currentMethodId === 'voluntario') {
+                const willingPool = populationData.filter(p => p.isVolunteerWilling).map(p => p.index);
+                shuffleArray(willingPool);
+                chosen = willingPool.slice(0, Math.min(n, willingPool.length)).sort((a, b) => a - b);
+                logMessage = `Tras lanzar la convocatoria abierta, únicamente quienes tenían disposición voluntaria (nodos verde azulado) respondieron; se incluyeron <strong>${chosen.length} voluntarios</strong> sin sorteo sobre la población total.`;
+            }
+
+            // 7. POR CUOTAS
+            else if (currentMethodId === 'cuotas') {
+                const quotaMode = document.getElementById('select-quota-type').value;
+                const details = [];
+                STRATA_META.forEach((st, idx) => {
+                    // En cuotas se toman los primeros disponibles de cada estrato (no al azar)
+                    const stratumMembers = populationData.filter(p => p.stratum === st.id).map(p => p.index);
+                    let quotaTarget = 0;
+                    if (quotaMode === 'proporcional') {
+                        quotaTarget = Math.round((st.count / TOTAL_N) * n);
+                    } else {
+                        // Cuota no proporcional: partes iguales entre los 4 subgrupos
+                        const base = Math.floor(n / 4);
+                        const rem = n % 4;
+                        quotaTarget = base + (idx < rem ? 1 : 0);
+                    }
+                    const picked = stratumMembers.slice(0, quotaTarget);
+                    chosen.push(...picked);
+                    details.push(`${st.name}: ${picked.length}`);
+                });
+                logMessage = `Muestreo por cuotas (${quotaMode === 'proporcional' ? 'Proporcional' : 'No Proporcional'}): se reclutaron los primeros sujetos accesibles de cada subgrupo hasta llenar la cuota (${details.join(' | ')}).`;
+            }
+
+            // 8. BOLA DE NIEVE
+            else if (currentMethodId === 'bola_nieve') {
+                const hiddenPool = populationData.filter(p => p.isHiddenGroup).map(p => p.index);
+                shuffleArray(hiddenPool);
+                // Caso índice (semilla)
+                const seed = hiddenPool[0];
+                chosen = [seed];
+                const queue = [seed];
+                const remaining = hiddenPool.slice(1);
+
+                while (queue.length > 0 && chosen.length < n && remaining.length > 0) {
+                    const currentReferrer = queue.shift();
+                    // Cada participante refiere entre 1 y 3 conocidos cercanos
+                    const numReferrals = Math.min(remaining.length, n - chosen.length, Math.floor(Math.random() * 2) + 2);
+                    for (let r = 0; r < numReferrals; r++) {
+                        // Buscar el más cercano espacialmente en la cuadrícula para simular red social cercana
+                        remaining.sort((a, b) => gridDistance(currentReferrer, a) - gridDistance(currentReferrer, b));
+                        const nextPerson = remaining.shift();
+                        chosen.push(nextPerson);
+                        queue.push(nextPerson);
+                        snowballLinks.push([currentReferrer, nextPerson]);
+                    }
+                }
+                logMessage = `Caso índice inicial: <strong>Paciente #${seed + 1}</strong> (población oculta). A partir de sus referencias en cadena se reclutaron <strong>${chosen.length} participantes</strong> conectados socialmente.`;
+            }
+
+            selectedIndices = chosen;
+            animateSelection(chosen, logMessage);
+        }
+
+        /**
+         * ANIMAR LA SELECCIÓN PASO A PASO EN LA CUADRÍCULA
+         */
+        function animateSelection(chosen, logMessage) {
+            const isProb = SAMPLING_METHODS[currentMethodId].category === 'probabilistico';
+            const selectedClass = isProb ? 'subject-selected' : 'subject-selected-nonprob';
+
+            // Atenuar ligeramente los no seleccionados
+            for (let i = 0; i < TOTAL_N; i++) {
+                const el = document.getElementById(`node-${i}`);
+                if (el && !chosen.includes(i)) {
+                    el.classList.add('subject-dimmed');
+                }
+            }
+
+            // Iluminar progresivamente cada individuo seleccionado
+            const delayPerNode = Math.min(45, Math.floor(700 / Math.max(1, chosen.length)));
+            chosen.forEach((idx, step) => {
+                const timer = setTimeout(() => {
+                    const el = document.getElementById(`node-${idx}`);
+                    if (el) {
+                        el.classList.remove('subject-dimmed');
+                        el.classList.add(selectedClass);
+                    }
+                    updateCounters(step + 1);
+
+                    // Si es bola de nieve, dibujar flechas de referencia conforme avanzan
+                    if (currentMethodId === 'bola_nieve' && step > 0) {
+                        drawSnowballLines(step);
+                    }
+                }, step * delayPerNode);
+                animationTimers.push(timer);
+            });
+
+            // Mostrar bitácora y desglose cuantitativo al finalizar
+            const finalTimer = setTimeout(() => {
+                document.getElementById('log-text').innerHTML = logMessage;
+                renderBreakdown(chosen);
+            }, chosen.length * delayPerNode + 50);
+            animationTimers.push(finalTimer);
+        }
+
+        /**
+         * DIBUJA CONEXIONES DE RED PARA BOLA DE NIEVE EN SVG
+         */
+        function drawSnowballLines(upToStep) {
+            const svg = document.getElementById('connection-svg');
+            const wrapper = document.getElementById('grid-wrapper');
+            if (!svg || !wrapper) return;
+
+            const wrapRect = wrapper.getBoundingClientRect();
+            svg.innerHTML = `
+                <defs>
+                    <marker id="arrow-amber" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                        <path d="M0,0 L6,3 L0,6 Z" fill="#d97706" />
+                    </marker>
+                </defs>
+            `;
+
+            const linksToDraw = snowballLinks.slice(0, upToStep);
+            linksToDraw.forEach(([fromIdx, toIdx]) => {
+                const elFrom = document.getElementById(`node-${fromIdx}`);
+                const elTo = document.getElementById(`node-${toIdx}`);
+                if (!elFrom || !elTo) return;
+
+                const r1 = elFrom.getBoundingClientRect();
+                const r2 = elTo.getBoundingClientRect();
+
+                const x1 = r1.left - wrapRect.left + r1.width / 2;
+                const y1 = r1.top - wrapRect.top + r1.height / 2;
+                const x2 = r2.left - wrapRect.left + r2.width / 2;
+                const y2 = r2.top - wrapRect.top + r2.height / 2;
+
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', x1);
+                line.setAttribute('y1', y1);
+                line.setAttribute('x2', x2);
+                line.setAttribute('y2', y2);
+                line.setAttribute('stroke', '#d97706');
+                line.setAttribute('stroke-width', '2.2');
+                line.setAttribute('stroke-dasharray', '3,2');
+                line.setAttribute('marker-end', 'url(#arrow-amber)');
+                svg.appendChild(line);
+            });
+        }
+
+        /**
+         * ACTUALIZA LOS CONTADORES SUPERIORES (n y %)
+         */
+        function updateCounters(count) {
+            document.getElementById('stat-selected-count').textContent = count;
+            const pct = ((count / TOTAL_N) * 100).toFixed(0);
+            document.getElementById('stat-fraction').textContent = `${pct}%`;
+        }
+
+        /**
+         * RENDERIZA EL DESGLOSE CUANTITATIVO DE REPRESENTATIVIDAD (POBLACIÓN VS MUESTRA)
+         */
+        function renderBreakdown(chosen) {
+            const container = document.getElementById('breakdown-container');
+            const totalChosen = chosen.length;
+            if (totalChosen === 0) return;
+
+            let html = `
+                <div class="grid grid-cols-12 text-[11px] font-bold text-slate-400 pb-1 border-b border-slate-100">
+                    <div class="col-span-5">Estrato Clínico (IMC)</div>
+                    <div class="col-span-3 text-center">Población ($N$)</div>
+                    <div class="col-span-4 text-right">Muestra ($n=${totalChosen}$)</div>
+                </div>
+            `;
+
+            STRATA_META.forEach(st => {
+                const inSample = chosen.filter(idx => populationData[idx].stratum === st.id).length;
+                const samplePct = ((inSample / totalChosen) * 100).toFixed(1);
+                const popPct = st.count;
+                const diff = Math.abs(samplePct - popPct);
+
+                html += `
+                    <div class="grid grid-cols-12 items-center py-1">
+                        <div class="col-span-5 flex items-center gap-1.5 font-semibold text-slate-700">
+                            <span class="w-2.5 h-2.5 rounded-sm ${st.dot} shrink-0"></span>
+                            <span class="truncate">${st.name}</span>
+                        </div>
+                        <div class="col-span-3 text-center text-slate-500 font-medium">
+                            ${popPct}%
+                        </div>
+                        <div class="col-span-4 text-right font-bold ${diff > 15 ? 'text-rose-600' : 'text-slate-800'}">
+                            ${inSample} <span class="text-[11px] font-normal text-slate-500">(${samplePct}%)</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        /**
+         * UTILIDADES AUXILIARES
+         */
+        function shuffleArray(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+        }
+
+        function gridDistance(idxA, idxB) {
+            const rA = Math.floor(idxA / 10), cA = idxA % 10;
+            const rB = Math.floor(idxB / 10), cB = idxB % 10;
+            return Math.hypot(rA - rB, cA - cB);
+        }
+
+        // Listener del control deslizante n
+        document.getElementById('input-n').addEventListener('input', function () {
+            document.getElementById('display-n').textContent = this.value;
+            document.getElementById('stat-target-n').textContent = this.value;
+            resetSelection();
+        });
+
+        // Recalcular flechas SVG en caso de redimensionar ventana
+        window.addEventListener('resize', () => {
+            if (currentMethodId === 'bola_nieve' && snowballLinks.length > 0) {
+                drawSnowballLines(snowballLinks.length);
+            }
+        });
+
+        // Inicialización al cargar la página
+        window.onload = function () {
+            initPopulation();
+            setCategory('probabilistico');
+        };
+    </script>
+</body>
+</html>
